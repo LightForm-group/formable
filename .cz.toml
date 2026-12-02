@@ -1,6 +1,6 @@
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "0.1.21"
+version = "0.1.22"
 tag_format = "v$version"
 legacy_tag_formats = ["$version"]
 version_files = ["formable/_version.py"]

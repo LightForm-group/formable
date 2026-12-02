@@ -1,5 +1,11 @@
 # Change Log
 
+## v0.1.22 (2026-12-02)
+
+### Fix
+
+- application of damping for more than one fitting parameter
+
 ## [0.1.21] - 2023.11.09
 
 ### Fixed
