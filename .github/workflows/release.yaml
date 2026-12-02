@@ -1,0 +1,73 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/test.yaml
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Check PyPI credentials
+        env:
+          TWINE_PASSWORD: ${{ secrets.FORMABLE_PYPI }}
+        run: |
+          if [ -z "$TWINE_PASSWORD" ]; then
+            echo "::error::Set the FORMABLE_PYPI repository secret to a PyPI API token."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install release tools
+        run: python -m pip install "commitizen>=4,<5" build twine
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump version and update changelog
+        run: |
+          cz bump --yes --check-consistency --changelog --changelog-to-stdout --git-output-to-stderr > release-notes.md
+          echo "RELEASE_TAG=$(git describe --tags --exact-match HEAD)" >> "$GITHUB_ENV"
+
+      - name: Build and check distributions
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Push release commit and tag
+        run: git push --atomic origin HEAD:master "refs/tags/$RELEASE_TAG"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/* \
+            --verify-tag --title "$RELEASE_TAG" --notes-file release-notes.md
+
+      - name: Publish to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.FORMABLE_PYPI }}
+          TWINE_NON_INTERACTIVE: "1"
+        run: python -m twine upload dist/*

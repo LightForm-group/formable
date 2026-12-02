@@ -10,6 +10,26 @@ To support showing visualisations within a Jupyter notebook, you will also need 
 
 `pip install "notebook>=5.3" "ipywidgets>=7.2"`
 
+## Releasing
+
+Maintainers can run the `release` workflow from the GitHub Actions tab on `master`.
+Before the first release, configure the `FORMABLE_PYPI` repository secret with a
+PyPI API token scoped to `formable`, and ensure branch protection allows the
+workflow's `GITHUB_TOKEN` to push release commits to `master`.
+
+The workflow uses Conventional Commits (`fix:`, `feat:`, or `BREAKING CHANGE:` in
+the commit body) to determine the next version. It updates the package version
+and incrementally updates `CHANGELOG.md`, preserving existing release history.
+If there are no releasable commits since the current version tag, it stops
+without publishing. Keep `.cz.toml` and `formable/_version.py` in sync if editing
+the version manually.
+
+The workflow first runs the `test` workflow (which also runs on pushes to
+`master` and on pull requests). After building and checking the source
+distribution and wheel, it pushes the release commit and `v`-prefixed tag,
+creates a GitHub release with release notes and distributions, and uploads the
+distributions to PyPI.
+
 ## Getting Started
 
 ### `LoadResponse` and `LoadResponseSet`

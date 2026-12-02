@@ -1,0 +1,8 @@
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.21"
+tag_format = "v$version"
+legacy_tag_formats = ["$version"]
+version_files = ["formable/_version.py"]
+update_changelog_on_bump = true
+changelog_incremental = true
