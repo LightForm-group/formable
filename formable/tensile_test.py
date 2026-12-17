@@ -161,7 +161,8 @@ class TensileTest(object):
         stress_sub = self.true_stress[slice(*idx)]
         strain_sub = self.true_strain[slice(*idx)]
 
-        elastic_strain = stress_sub / self.youngs_modulus_MPa
+        # Stress is in Pa (as in the plots) and `youngs_modulus` in GPa:
+        elastic_strain = stress_sub / self.youngs_modulus_SI
         self._plastic_strain = strain_sub - elastic_strain
         self._plastic_stress = stress_sub
         self._plastic_range_idx = idx
