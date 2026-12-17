@@ -53,7 +53,7 @@ class TensileTest(object):
         if eng_stress is None and eng_strain is None:
             if true_strain is None or true_stress is None:
                 raise ValueError(msg)
-            if len(true_strain) != len(true_strain):
+            if len(true_stress) != len(true_strain):
                 raise ValueError('Stress and strain do not have the same length.')
 
         if true_stress is None and true_strain is None:
@@ -161,7 +161,8 @@ class TensileTest(object):
         stress_sub = self.true_stress[slice(*idx)]
         strain_sub = self.true_strain[slice(*idx)]
 
-        elastic_strain = stress_sub / self.youngs_modulus_MPa
+        # Stress is in Pa (as in the plots) and `youngs_modulus` in GPa:
+        elastic_strain = stress_sub / self.youngs_modulus_SI
         self._plastic_strain = strain_sub - elastic_strain
         self._plastic_stress = stress_sub
         self._plastic_range_idx = idx
