@@ -53,7 +53,7 @@ class TensileTest(object):
         if eng_stress is None and eng_strain is None:
             if true_strain is None or true_stress is None:
                 raise ValueError(msg)
-            if len(true_strain) != len(true_strain):
+            if len(true_stress) != len(true_strain):
                 raise ValueError('Stress and strain do not have the same length.')
 
         if true_stress is None and true_strain is None:

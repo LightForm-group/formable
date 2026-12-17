@@ -33,5 +33,16 @@ class PlasticStrainTestCase(unittest.TestCase):
         np.testing.assert_allclose(shear_stress, self.test.plastic_stress / 3)
 
 
+class ValidationTestCase(unittest.TestCase):
+
+    def test_true_stress_strain_lengths_must_match(self):
+        with self.assertRaisesRegex(ValueError, 'same length'):
+            TensileTest(true_stress=[1e8, 2e8, 3e8], true_strain=[0.01, 0.02])
+
+    def test_eng_stress_strain_lengths_must_match(self):
+        with self.assertRaisesRegex(ValueError, 'same length'):
+            TensileTest(eng_stress=[1e8, 2e8, 3e8], eng_strain=[0.01, 0.02])
+
+
 if __name__ == '__main__':
     unittest.main()
