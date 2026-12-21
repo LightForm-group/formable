@@ -1,5 +1,16 @@
 # Change Log
 
+## v0.2.0 (2026-12-21)
+
+### Feat
+
+- add TaylorFactorFitter for single-crystal hardening parameters
+
+### Fix
+
+- compare true stress and strain lengths in TensileTest
+- plastic strain in TensileTest with stress in Pa
+
 ## v0.1.22 (2026-12-02)
 
 ### Fix
