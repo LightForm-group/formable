@@ -180,3 +180,42 @@ or, in a similar way to above, we can visualise the fitted yield functions in a 
 ```python
 load_set.show_yield_functions_2D(plane=[0, 0, 1])
 ```
+
+### Fitting single-crystal hardening parameters
+
+`formable` has two fitters for crystal plasticity hardening parameters, fitted to an
+experimental uniaxial tensile test with simulated volume-element tensile tests:
+
+- `LMFitter` (`formable.levenberg_marquardt`): Levenberg-Marquardt with a finite-difference
+  Jacobian. Each iteration needs one simulation with the current parameters and one with
+  each parameter perturbed. Any parameter of any model can be fitted.
+- `TaylorFactorFitter` (`formable.taylor_factor_fitting`): iterated Taylor-factor scaling.
+  Each iteration needs one simulation. From it, the Taylor factor `M` linking the
+  polycrystal stress to the single-crystal hardening curve is found at each strain, and
+  DAMASK's phenopowerlaw hardening law (`h_0_sl-sl`, `xi_0_sl`, `xi_inf_sl`, `a_sl`) is
+  refitted to the experimental curve scaled by the same `M`.
+
+Both take the same arguments and are used in the same way:
+
+```python
+from formable.levenberg_marquardt import FittingParameter
+from formable.taylor_factor_fitting import TaylorFactorFitter
+
+single_crystal_parameters = {
+    'Al': {'h_0_sl-sl': 400e6, 'xi_0_sl': [30e6], 'xi_inf_sl': [95e6], 'a_sl': 2.25},
+}
+fitting_params = [
+    FittingParameter('h_0', [400e6], ['Al', 'h_0_sl-sl'], 0.05, bounds=[100e6, 1000e6]),
+    FittingParameter('xi_0', [30e6], ['Al', 'xi_0_sl', 0], 0.05, bounds=[10e6, 100e6]),
+    FittingParameter('xi_inf', [95e6], ['Al', 'xi_inf_sl', 0], 0.05, bounds=[50e6, 300e6]),
+]
+fitter = TaylorFactorFitter(exp_tensile_test, single_crystal_parameters, fitting_params)
+
+# Simulate with fitter.get_new_single_crystal_params(-1), then:
+fitter.add_simulated_tensile_tests(sim_tensile_test)
+fitter.is_converged(error_tolerance=2e6, parameter_change_tolerance=0.005)
+fitter.show()
+```
+
+Stresses are in Pa. Parameters that are not fitted (here `a_sl`) are held fixed, but all
+four hardening parameters must be given.
